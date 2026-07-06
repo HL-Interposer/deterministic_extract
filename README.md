@@ -53,7 +53,7 @@ python extract_structs.py path\to\header.h -o out.jsonl
 
 | 引数 | 既定値 | 説明 |
 |---|---|---|
-| `input` (位置引数) | `test\R7KA8T2LF_core0.h` | 解析対象の C ヘッダファイル |
+| `input` (位置引数) | `test.h` | 解析対象の C ヘッダファイル |
 | `-o`, `--output` | `<入力名>.structs.jsonl` | 出力 JSONL ファイル |
 
 ### 出力フォーマット
@@ -65,7 +65,7 @@ python extract_structs.py path\to\header.h -o out.jsonl
 ```json
 {
   "category": "struct",
-  "name": "R_BUS_Type",
+  "name": "BUS_Type",
   "kind": "typedef",
   "tag": null,
   "start_line": 3981,
@@ -93,10 +93,10 @@ python extract_structs.py path\to\header.h -o out.jsonl
 ```json
 {
   "category": "macro",
-  "name": "R_BUS_BASE",
+  "name": "BUS_BASE",
   "kind": "object",
   "params": null,
-  "value": "(0x40003000UL + BASE_NS_OFFSET)",
+  "value": "(0x40003000UL + BASE_OFFSET)",
   "start_line": 53922,
   "end_line": 53923
 }
@@ -124,8 +124,8 @@ python extract_structs.py path\to\header.h -o out.jsonl
 ### 使い方
 
 ```powershell
-# 既定 (test\r_rmac.c を解析、辞書は test\R7KA8T2LF_core0.structs.jsonl)
-#   → test\r_rmac.symbol_stmts.jsonl
+# 既定 (test\r_rmac.c を解析、辞書は test\test.structs.jsonl)
+#   → test\code.symbol_stmts.jsonl
 python extract_statements_with_symbols.py
 
 # ソース・辞書・出力先を指定
@@ -139,8 +139,8 @@ python extract_statements_with_symbols.py -c macro,struct
 
 | 引数 | 既定値 | 説明 |
 |---|---|---|
-| `source` (位置引数) | `test\r_rmac.c` | 解析対象の C ソースファイル |
-| `-s`, `--symbols` | `test\R7KA8T2LF_core0.structs.jsonl` | シンボル辞書 JSONL（`extract_structs.py` の出力） |
+| `source` (位置引数) | `test\code.c` | 解析対象の C ソースファイル |
+| `-s`, `--symbols` | `test\test.structs.jsonl` | シンボル辞書 JSONL（`extract_structs.py` の出力） |
 | `-o`, `--output` | `<ソース名>.symbol_stmts.jsonl` | 出力 JSONL ファイル |
 | `-c`, `--categories` | `struct,field,macro` | 照合するシンボル種別をカンマ区切りで指定 |
 
@@ -160,13 +160,13 @@ python extract_statements_with_symbols.py -c macro,struct
 
 ```json
 {
-  "file": "test\\r_rmac.c",
+  "file": "test\\code.c",
   "node_type": "expression_statement",
   "start_line": 2234,
   "end_line": 2234,
-  "text": "p_instance_ctrl->p_reg_rmac->MMIS2 = status_rmpi;",
+  "text": "p_instance_ctrl->p_reg_test->MPIS = status_mpi;",
   "matched_symbols": [
-    {"name": "MMIS2", "categories": ["field"]}
+    {"name": "MPIS", "categories": ["field"]}
   ]
 }
 ```
@@ -187,7 +187,7 @@ python extract_statements_with_symbols.py -c macro,struct
 
 ### 実装メモ
 
-- **マクロ本体 (`preproc_arg`) の走査**: tree-sitter は `#define` の本体を不透明な 1 トークンとして扱い、内部の識別子に分解しません。そのため複数行にまたがるマクロ定義内の `R_RMAC0_MRAFC_*_Msk` などを取りこぼします。これを補うため、マクロ本体テキストを自前でトークン分割して照合します。
+- **マクロ本体 (`preproc_arg`) の走査**: tree-sitter は `#define` の本体を不透明な 1 トークンとして扱い、内部の識別子に分解しません。そのため複数行にまたがるマクロ定義内の `CODE_MPIS_*_Msk` などを取りこぼします。これを補うため、マクロ本体テキストを自前でトークン分割して照合します。
 - **誤検出の抑制**: 上記のトークン分割時、数値リテラルの接尾辞（`60U` の `U` 等）は否定後読みで除外し、文字列/文字リテラル（`'A'`, `"text"` 等）は中身を空白化して識別子として拾わないようにしています。
 
 ---
@@ -196,10 +196,8 @@ python extract_statements_with_symbols.py -c macro,struct
 
 ```powershell
 # 1. ヘッダから構造体・マクロを抽出
-python extract_structs.py test\R7KA8T2LF_core0.h
-#   → struct 124 件 / macro 19466 件 を test\R7KA8T2LF_core0.structs.jsonl に出力
+python extract_structs.py test\test.h
 
 # 2. その辞書を使って、シンボルを含む文をソースから抽出
-python extract_statements_with_symbols.py test\r_rmac.c -s test\R7KA8T2LF_core0.structs.jsonl
-#   → 19 件の文を test\r_rmac.symbol_stmts.jsonl に出力
+python extract_statements_with_symbols.py test\code.c -s test\test.structs.jsonl
 ```
