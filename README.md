@@ -119,7 +119,7 @@ python extract_structs.py path\to\header.h -o out.jsonl
 ### 使い方
 
 ```powershell
-# 既定 (test\r_rmac.c を解析、辞書は test\test.structs.jsonl)
+# 既定 (test\code.c を解析、辞書は test\test.structs.jsonl)
 #   → test\code.symbol_stmts.jsonl
 python extract_statements_with_symbols.py
 

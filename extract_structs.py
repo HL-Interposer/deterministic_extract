@@ -273,8 +273,8 @@ def main():
     parser.add_argument(
         "input",
         nargs="?",
-        default=r"test\R7KA8T2LF_core0.h",
-        help="入力 C ヘッダファイル (既定: test\\R7KA8T2LF_core0.h)",
+        default=r"test\test.h",
+        help="入力 C ヘッダファイル (既定: test\\test.h)",
     )
     parser.add_argument(
         "-o", "--output",

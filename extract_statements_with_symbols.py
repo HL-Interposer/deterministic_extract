@@ -200,13 +200,13 @@ def main():
     parser.add_argument(
         "source",
         nargs="?",
-        default=r"test\r_rmac.c",
-        help="解析対象の C ソース (既定: test\\r_rmac.c)",
+        default=r"test\code.c",
+        help="解析対象の C ソース (既定: test\\code.c)",
     )
     parser.add_argument(
         "-s", "--symbols",
-        default=r"test\R7KA8T2LF_core0.structs.jsonl",
-        help="シンボル辞書 JSONL (既定: test\\R7KA8T2LF_core0.structs.jsonl)",
+        default=r"test\test.structs.jsonl",
+        help="シンボル辞書 JSONL (既定: test\\test.structs.jsonl)",
     )
     parser.add_argument(
         "-o", "--output",
