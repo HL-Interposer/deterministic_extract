@@ -110,11 +110,6 @@ python extract_structs.py path\to\header.h -o out.jsonl
 | `value` | 展開値。無ければ `null` |
 | `start_line` / `end_line` | 定義の行番号 |
 
-### 実装メモ
-
-- **CMSIS アクセス修飾マクロ対策**: `__IM` / `__IOM` / `__OM` / `__IO` / `__I` / `__O` は未定義のまま解析すると型名として誤認され、メンバ名の抽出がずれます。構造体解析の前にこれらを**同じ長さの空白へ置換**して除去します（バイト長・行番号が変わらないため位置情報がずれません）。
-- **マクロは元ソースを解析**: `#define __IM __I` のようにマクロ定義自体が上記の置換対象を含むため、マクロ抽出は置換前の元ソースから別途行います。
-
 ---
 
 ## 2. extract_statements_with_symbols.py
@@ -184,11 +179,6 @@ python extract_statements_with_symbols.py -c macro,struct
 シンボルに一致した識別子ノードから親を辿り、最初に見つかった文/宣言ノードを「その識別子を含む文」とみなします。対象ノード種別:
 
 `expression_statement`, `declaration`, `return_statement`, `if_statement`, `for_statement`, `while_statement`, `do_statement`, `switch_statement`, `case_statement`, `break_statement`, `continue_statement`, `goto_statement`, `labeled_statement`, `preproc_def`, `preproc_function_def`, `preproc_call`
-
-### 実装メモ
-
-- **マクロ本体 (`preproc_arg`) の走査**: tree-sitter は `#define` の本体を不透明な 1 トークンとして扱い、内部の識別子に分解しません。そのため複数行にまたがるマクロ定義内の `CODE_MPIS_*_Msk` などを取りこぼします。これを補うため、マクロ本体テキストを自前でトークン分割して照合します。
-- **誤検出の抑制**: 上記のトークン分割時、数値リテラルの接尾辞（`60U` の `U` 等）は否定後読みで除外し、文字列/文字リテラル（`'A'`, `"text"` 等）は中身を空白化して識別子として拾わないようにしています。
 
 ---
 
