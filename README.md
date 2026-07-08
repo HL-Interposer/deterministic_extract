@@ -39,7 +39,7 @@ C ヘッダに定義された構造体とマクロを抽出し、1 件 1 行の 
 ### 使い方
 
 ```powershell
-# 既定 (test\R7KA8T2LF_core0.h を解析 → test\R7KA8T2LF_core0.structs.jsonl)
+# 既定 (test\test.h を解析 → test\test.structs.jsonl)
 python extract_structs.py
 
 # 入力ファイルを指定
